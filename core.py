@@ -1,8 +1,8 @@
-import sqlite3, hashlib, secrets, datetime as dt, time
+import sqlite3, hashlib, secrets, datetime as dt, time, os
 from contextlib import closing
 from pathlib import Path
 BASE=Path(__file__).resolve().parent
-DB=BASE/'mingle.db'
+DB=Path(os.environ.get('MINGLE_DB_PATH') or BASE/'mingle.db').resolve()
 GENDERS=['女性','男性','非二元性別','性別流動','其他','不公開']
 ORIENTATIONS=['不公開','異性戀','同性戀','雙性戀','泛性戀','無性戀','其他／探索中']
 INTENTS=['穩定交往','認識朋友','拓展生活圈','慢慢了解']
@@ -25,7 +25,13 @@ MODE_COLUMNS=('age_strict','city_strict','intent_strict')
 def migrate(path=None):
     db=Path(path or DB)
     if not db.exists():
-        seed(db)
+        db.parent.mkdir(parents=True,exist_ok=True)
+        initial=BASE/'mingle.db'
+        if initial.exists() and initial.resolve()!=db.resolve():
+            with closing(connect(initial)) as src, closing(connect(db)) as dst:
+                src.backup(dst)
+        else:
+            seed(db)
     with closing(connect(db)) as conn, conn:
         conn.execute('BEGIN IMMEDIATE')
         existing={r[1] for r in conn.execute('PRAGMA table_info(preferences)')}
@@ -138,4 +144,27 @@ def seed(path=None):
     mid=c.execute('INSERT INTO matches(user_a,user_b) VALUES(1,7)').lastrowid
     c.execute("INSERT INTO messages(match_id,sender_id,kind,body) VALUES(?,7,'text','嗨！看到你也喜歡電影，最近有推薦的嗎？')",(mid,))
     c.commit(); c.close()
+def prepare_cloud_accounts():
+    # Do not overwrite member profiles, photos, messages or matching records.
+    # Revoke imported sessions and disable admin access unless configured.
+    admin=os.environ.get('MINGLE_ADMIN_PASSWORD','')
+    demo=os.environ.get('MINGLE_DEMO_PASSWORD','')
+    for value in (admin,demo):
+        if value and (not 12<=len(value)<=128 or value in ('Admin1234!','Demo1234!')):
+            raise RuntimeError('Cloud passwords must contain 12–128 characters and not use the default password')
+    if admin and demo and admin==demo:
+        raise RuntimeError('Admin and demo passwords must differ')
+    with closing(connect()) as conn, conn:
+        conn.execute('BEGIN IMMEDIATE')
+        conn.execute('DELETE FROM sessions')
+        for row in conn.execute('SELECT id,email,role,password_hash FROM users').fetchall():
+            if row['role']=='admin':
+                new=admin or secrets.token_urlsafe(32)
+            elif demo and row['email'] in {n+'@mingle.test' for n in ('demo','alex','yuki','mira','kai','ren','noah')}:
+                new=demo
+            else:
+                continue
+            if not checkpw(new,row['password_hash']):
+                conn.execute('UPDATE users SET password_hash=? WHERE id=?',(hashpw(new),row['id']))
+
 if __name__=='__main__': seed()

@@ -6,6 +6,14 @@ import json, base64, re, os, secrets, hashlib, time, sqlite3, threading
 from core import *
 from swipe import render_deck
 
+# Render terminates TLS at its proxy; use its configured public origin.
+CLOUD = os.environ.get('RENDER') == 'true' or bool(os.environ.get('RENDER_EXTERNAL_URL'))
+PUBLIC_ORIGIN = os.environ.get('RENDER_EXTERNAL_URL', '').rstrip('/')
+if CLOUD and not PUBLIC_ORIGIN.startswith('https://'):
+    raise RuntimeError('RENDER_EXTERNAL_URL must be an HTTPS URL')
+COOKIE_SECURE = '; Secure' if CLOUD else ''
+
+
 def e(x): return escape(str(x or ''),quote=True)
 def h(x): return hashlib.sha256(x.encode()).hexdigest()
 def options(vals,current='',blank=None): return (f'<option value="">{e(blank)}</option>' if blank else '')+''.join(f'<option value="{e(x)}" {"selected" if x==current else ""}>{e(x)}</option>' for x in vals)
@@ -58,22 +66,25 @@ class App(BaseHTTPRequestHandler):
         if msg: path+=(' &' if False else ('&' if '?' in path else '?'))+urlencode({'notice':msg})
         self.response('',303,headers={'Location':path,**({'Set-Cookie':cookie} if cookie else {})})
     def cookie_name(self,kind):
-        return f'mingle_v7_{self.server.server_port}_{kind}'
+        return f'mingle_cloud_{kind}' if CLOUD else f'mingle_v7_{self.server.server_port}_{kind}'
     def identity(self,c):
         cookie=SimpleCookie(); cookie.load(self.headers.get('Cookie','')); token=cookie.get(self.cookie_name('session'))
         return c.execute('SELECT s.*,u.role,u.email FROM sessions s JOIN users u ON s.user_id=u.id WHERE token_hash=? AND expires_at>?',(h(token.value),int(time.time()))).fetchone() if token else None
     def auth_cookie(self,c,u):
-        token=secrets.token_urlsafe(32); c.execute('DELETE FROM sessions WHERE expires_at<=?',(int(time.time()),)); c.execute('INSERT INTO sessions VALUES(?,?,?,?)',(h(token),u,secrets.token_urlsafe(24),int(time.time())+86400*7)); return f'{self.cookie_name("session")}={token}; Path=/; HttpOnly; SameSite=Lax; Max-Age=604800'
+        token=secrets.token_urlsafe(32); c.execute('DELETE FROM sessions WHERE expires_at<=?',(int(time.time()),)); c.execute('INSERT INTO sessions VALUES(?,?,?,?)',(h(token),u,secrets.token_urlsafe(24),int(time.time())+86400*7)); return f'{self.cookie_name("session")}={token}; Path=/; HttpOnly; SameSite=Lax; Max-Age=604800{COOKIE_SECURE}'
     def page(self,title,body,s=None,notice=''):
         nav=''
         if s:
             links=[('/discover','✧','探索配對'),('/matches','♡','我的配對'),('/profile','◎','我的檔案'),('/incoming','♥','誰喜歡我'),('/likes','↗','喜歡紀錄'),('/safety','◇','安全中心')] if s['role']=='member' else [('/admin','▦','管理總覽')]
-            nav='<aside><a class="brand" href="/">mingle<span>.</span></a><p class="eyebrow">YOUR CONNECTION SPACE</p><nav>'+''.join(f'<a class="{"active" if urlparse(self.path).path==a else ""}" href="{a}"><b>{i}</b>{t}</a>' for a,i,t in links)+'</nav><div class="sidebottom"><div class="little">LOCAL DEMO · 18+</div>'+form('/logout',btn('登出','quiet'),s['csrf'])+'</div></aside>'
-        return self.response(f'<!doctype html><html lang="zh-Hant"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{e(title)} · Mingle</title><link rel="stylesheet" href="/static/style.css"><style>{(BASE / "static/swipe.css").read_text(encoding="utf-8")}</style><script defer src="/static/app.js"></script></head><body class="{"logged" if s else "guest"}">{nav}<main><div class="top"><span>mingle / {e(title)}</span><span class="demo">● 本機示範 · 18+</span></div>{f"<div class=notice>{e(notice)}</div>" if notice else ""}{body}<script>{(BASE / "static/swipe.js").read_text(encoding="utf-8")}</script><footer>mingle. · 資料庫管理系統期末專題 · 虛構會員資料</footer></main></body></html>')
+            nav='<aside><a class="brand" href="/">mingle<span>.</span></a><p class="eyebrow">YOUR CONNECTION SPACE</p><nav>'+''.join(f'<a class="{"active" if urlparse(self.path).path==a else ""}" href="{a}"><b>{i}</b>{t}</a>' for a,i,t in links)+'</nav><div class="sidebottom"><div class="little">DEMO · 18+</div>'+form('/logout',btn('登出','quiet'),s['csrf'])+'</div></aside>'
+        return self.response(f'<!doctype html><html lang="zh-Hant"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{e(title)} · Mingle</title><link rel="stylesheet" href="/static/style.css"><style>{(BASE / "static/swipe.css").read_text(encoding="utf-8")}</style><script defer src="/static/app.js"></script></head><body class="{"logged" if s else "guest"}">{nav}<main><div class="top"><span>mingle / {e(title)}</span><span class="demo">● 課堂示範 · 18+</span></div>{f"<div class=notice>{e(notice)}</div>" if notice else ""}{body}<script>{(BASE / "static/swipe.js").read_text(encoding="utf-8")}</script><footer>mingle. · 資料庫管理系統期末專題 · 虛構會員資料</footer></main></body></html>')
     def do_GET(self): self.handle_request(False)
     def do_POST(self): self.handle_request(True)
     def handle_request(self,post):
-        c=connect(); path=urlparse(self.path).path; q=parse_qs(urlparse(self.path).query); s=None
+        path=urlparse(self.path).path
+        if not post and path=='/healthz':
+            return self.response('OK',ctype='text/plain; charset=utf-8')
+        c=connect(); q=parse_qs(urlparse(self.path).query); s=None
         try:
             if not post and path in ('/static/style.css','/static/app.js','/static/swipe.css','/static/swipe.js'):
                 return self.response((BASE/path.lstrip('/')).read_bytes(),ctype='text/css; charset=utf-8' if path.endswith('css') else 'text/javascript; charset=utf-8')
@@ -91,7 +102,8 @@ class App(BaseHTTPRequestHandler):
                 if post:
                     # No existing session: verify same-origin on credential submission if Origin present.
                     origin=self.headers.get('Origin'); host=self.headers.get('Host')
-                    if origin and origin != 'http://' + str(host):
+                    expected_origin = PUBLIC_ORIGIN if CLOUD else 'http://' + str(host)
+                    if origin and origin != expected_origin:
                         print('Rejected form origin:', repr(origin), 'host:', repr(host), flush=True)
                         return self.redirect(path,'來源驗證失敗，請在此頁重新填寫送出。請勿從舊版網站或其他網址送出。')
                     cookie=SimpleCookie(); cookie.load(self.headers.get('Cookie','')); nonce=cookie.get(self.cookie_name('form'))
@@ -101,6 +113,8 @@ class App(BaseHTTPRequestHandler):
                     if path=='/login':
                         u=c.execute('SELECT * FROM users WHERE email=?',(email,)).fetchone()
                         if not u or not checkpw(pw,u['password_hash']): raise ValueError('帳號或密碼不正確')
+                        if CLOUD and u['role']=='admin' and not os.environ.get('MINGLE_ADMIN_PASSWORD'):
+                            raise ValueError('雲端管理員登入尚未啟用')
                         ident=u['id']
                     else:
                         if not re.fullmatch(r'[^\s@]+@[^\s@]+\.[^\s@]+',email) or len(email)>120 or not 8<=len(pw)<=128: raise ValueError('請輸入有效 Email 與 8–128 字元密碼')
@@ -110,12 +124,12 @@ class App(BaseHTTPRequestHandler):
                 cookie=SimpleCookie(); cookie.load(self.headers.get('Cookie',''))
                 old=cookie.get(self.cookie_name('form'))
                 nonce=old.value if old and re.fullmatch(r'[A-Za-z0-9_-]{43}',old.value) else secrets.token_urlsafe(32)
-                self.auth_form_cookie=f'{self.cookie_name("form")}={nonce}; Path=/; HttpOnly; SameSite=Lax; Max-Age=86400' 
+                self.auth_form_cookie=f'{self.cookie_name("form")}={nonce}; Path=/; HttpOnly; SameSite=Lax; Max-Age=86400{COOKIE_SECURE}' 
                 cred=field('Email',inputf('email','','email','required autocomplete="email"'))+field('密碼',inputf('password','','password','required minlength="8"'))
                 if path=='/register': return self.page('加入 Mingle','<div class="authheading"><a class="brand" href="/login">mingle<span>.</span></a><h1>從你的故事開始。</h1><p>打造專屬的交友偏好。</p></div><section class="panel">'+form('/register','<div class="fields">'+cred+'</div>'+profile_fields(c)+btn('建立帳號'),nonce)+'</section>',notice=notice)
-                return self.page('登入','<div class="authgrid"><section class="hero"><a class="brand" href="/">mingle<span>.</span></a><div class="art"><i>✳</i><b>♡</b><em>✦</em></div><div><p class="eyebrow">MEET THROUGH WHAT YOU LOVE</p><h1>從共同的喜好，<br>開始新的故事。</h1><p>不是只有照片，而是找到彼此都想認識的人。</p></div></section><section class="authcard"><p class="eyebrow">WELCOME BACK</p><h1>很高興見到你。</h1><p>登入 Mingle，探索新的連結。</p>'+form('/login',cred+btn('登入 Mingle'),nonce)+'<p>還沒有帳號？ <a href="/register">立即註冊</a></p><div class="sample"><b>期末展示帳號</b><br>demo@mingle.test<br>Demo1234!</div></section></div>',notice=notice)
+                return self.page('登入','<div class="authgrid"><section class="hero"><a class="brand" href="/">mingle<span>.</span></a><div class="art"><i>✳</i><b>♡</b><em>✦</em></div><div><p class="eyebrow">MEET THROUGH WHAT YOU LOVE</p><h1>從共同的喜好，<br>開始新的故事。</h1><p>不是只有照片，而是找到彼此都想認識的人。</p></div></section><section class="authcard"><p class="eyebrow">WELCOME BACK</p><h1>很高興見到你。</h1><p>登入 Mingle，探索新的連結。</p>'+form('/login',cred+btn('登入 Mingle'),nonce)+'<p>還沒有帳號？ <a href="/register">立即註冊</a></p>'+('' if CLOUD else '<div class="sample"><b>期末展示帳號</b><br>demo@mingle.test<br>Demo1234!</div>')+'</section></div>',notice=notice)
             if not s: return self.redirect('/login')
-            if post and path=='/logout': c.execute('DELETE FROM sessions WHERE token_hash=?',(s['token_hash'],)); c.commit(); return self.redirect('/login',cookie=f'{self.cookie_name("session")}=; Path=/; Max-Age=0; HttpOnly; SameSite=Lax')
+            if post and path=='/logout': c.execute('DELETE FROM sessions WHERE token_hash=?',(s['token_hash'],)); c.commit(); return self.redirect('/login',cookie=f'{self.cookie_name("session")}=; Path=/; Max-Age=0; HttpOnly; SameSite=Lax{COOKIE_SECURE}')
             if s['role']=='admin':
                 if post and path=='/review': c.execute("UPDATE reports SET status='reviewed' WHERE id=?",(int(one('id')),)); c.commit(); return self.redirect('/admin','已標記審閱')
                 if path!='/admin': return self.redirect('/admin')
@@ -225,18 +239,21 @@ class App(BaseHTTPRequestHandler):
         finally: c.close()
 if __name__=='__main__':
     migrate()
+    if CLOUD: prepare_cloud_accounts()
     import errno, webbrowser
-    port=int(os.environ.get('MINGLE_PORT','8037'))
+    port=int(os.environ.get('PORT','10000') if CLOUD else os.environ.get('MINGLE_PORT','8037'))
+    host='0.0.0.0' if CLOUD else '127.0.0.1'
     try:
-        server=ThreadingHTTPServer(('127.0.0.1',port),App)
+        server=ThreadingHTTPServer((host,port),App)
     except OSError as ex:
+        if CLOUD: raise
         if ex.errno not in (errno.EADDRINUSE,10048) and getattr(ex,'winerror',None)!=10048:
             raise
         server=ThreadingHTTPServer(('127.0.0.1',0),App)
         print(f'Port {port} is occupied; using another available port.',flush=True)
-    url=f'http://127.0.0.1:{server.server_port}'
+    url=PUBLIC_ORIGIN if CLOUD else f'http://127.0.0.1:{server.server_port}'
     print(f'Mingle V7 3D 自動輪播已啟動：{url}',flush=True)
-    if os.environ.get('MINGLE_OPEN_BROWSER')=='1':
+    if not CLOUD and os.environ.get('MINGLE_OPEN_BROWSER')=='1':
         threading.Timer(0.3,lambda:webbrowser.open(url)).start()
     try: server.serve_forever()
     except KeyboardInterrupt: pass
