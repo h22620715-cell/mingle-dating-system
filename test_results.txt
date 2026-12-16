@@ -1,0 +1,169 @@
+test_flexible_matching (__main__.SystemTest.test_flexible_matching) ... ok
+test_flow (__main__.SystemTest.test_flow) ... /mnt/data/Mingle_V7/core.py:51: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x7f851d8d26b0>
+  p=c.execute('SELECT * FROM preferences WHERE user_id=?',(uid,)).fetchone()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/mnt/data/Mingle_V7/core.py:51: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x7f851d8d22f0>
+  p=c.execute('SELECT * FROM preferences WHERE user_id=?',(uid,)).fetchone()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/mnt/data/Mingle_V7/core.py:51: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x7f851d8d25c0>
+  p=c.execute('SELECT * FROM preferences WHERE user_id=?',(uid,)).fetchone()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_register (__main__.SystemTest.test_register) ... ok
+test_v5_discovery (__main__.SystemTest.test_v5_discovery) ... ok
+test_v5_pagination_and_schema (__main__.SystemTest.test_v5_pagination_and_schema) ... ok
+test_v6_swipe (__main__.SystemTest.test_v6_swipe) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 4.238s
+
+OK
+127.0.0.1 - "GET /login HTTP/1.1" 200 -
+127.0.0.1 - "POST /login HTTP/1.1" 303 -
+127.0.0.1 - "GET / HTTP/1.1" 303 -
+127.0.0.1 - "GET /discover HTTP/1.1" 200 -
+127.0.0.1 - "GET /login HTTP/1.1" 200 -
+127.0.0.1 - "POST /login HTTP/1.1" 303 -
+127.0.0.1 - "GET / HTTP/1.1" 303 -
+127.0.0.1 - "GET /discover HTTP/1.1" 200 -
+127.0.0.1 - "GET /incoming HTTP/1.1" 200 -
+127.0.0.1 - "GET /incoming HTTP/1.1" 200 -
+127.0.0.1 - "GET /discover HTTP/1.1" 200 -
+127.0.0.1 - "GET / HTTP/1.1" 303 -
+127.0.0.1 - "GET /discover HTTP/1.1" 200 -
+127.0.0.1 - "POST /decision HTTP/1.1" 303 -
+127.0.0.1 - "GET /matches?notice=%E9%85%8D%E5%B0%8D%E6%88%90%E5%8A%9F%EF%BC%81%E4%BD%A0%E5%80%91%E5%8F%AF%E4%BB%A5%E9%96%8B%E5%A7%8B%E8%81%8A%E5%A4%A9%E3%80%82 HTTP/1.1" 200 -
+127.0.0.1 - "GET /incoming HTTP/1.1" 200 -
+127.0.0.1 - "GET /login HTTP/1.1" 200 -
+127.0.0.1 - "POST /login HTTP/1.1" 303 -
+127.0.0.1 - "GET / HTTP/1.1" 303 -
+127.0.0.1 - "GET /discover HTTP/1.1" 200 -
+127.0.0.1 - "GET /login HTTP/1.1" 200 -
+127.0.0.1 - "POST /login HTTP/1.1" 303 -
+127.0.0.1 - "GET / HTTP/1.1" 303 -
+127.0.0.1 - "GET /discover HTTP/1.1" 200 -
+127.0.0.1 - "GET /login HTTP/1.1" 200 -
+127.0.0.1 - "POST /login HTTP/1.1" 303 -
+127.0.0.1 - "GET / HTTP/1.1" 303 -
+127.0.0.1 - "GET /discover HTTP/1.1" 200 -
+127.0.0.1 - "GET /discover HTTP/1.1" 200 -
+127.0.0.1 - "GET /profile HTTP/1.1" 200 -
+127.0.0.1 - "GET /likes HTTP/1.1" 200 -
+127.0.0.1 - "GET /matches HTTP/1.1" 200 -
+127.0.0.1 - "GET /safety HTTP/1.1" 200 -
+127.0.0.1 - "GET /chat/1 HTTP/1.1" 200 -
+127.0.0.1 - "GET /discover HTTP/1.1" 200 -
+127.0.0.1 - "GET / HTTP/1.1" 303 -
+127.0.0.1 - "GET /discover HTTP/1.1" 200 -
+127.0.0.1 - "POST /decision HTTP/1.1" 303 -
+127.0.0.1 - "GET /matches?notice=%E9%85%8D%E5%B0%8D%E6%88%90%E5%8A%9F%EF%BC%81%E4%BD%A0%E5%80%91%E5%8F%AF%E4%BB%A5%E9%96%8B%E5%A7%8B%E8%81%8A%E5%A4%A9%E3%80%82 HTTP/1.1" 200 -
+127.0.0.1 - "GET / HTTP/1.1" 303 -
+127.0.0.1 - "GET /discover HTTP/1.1" 200 -
+127.0.0.1 - "POST /chat/2 HTTP/1.1" 303 -
+127.0.0.1 - "GET /chat/2 HTTP/1.1" 200 -
+127.0.0.1 - "GET /chat/2 HTTP/1.1" 200 -
+127.0.0.1 - "GET / HTTP/1.1" 303 -
+127.0.0.1 - "GET /discover HTTP/1.1" 200 -
+127.0.0.1 - "POST /chat/2 HTTP/1.1" 303 -
+127.0.0.1 - "GET /chat/2 HTTP/1.1" 200 -
+127.0.0.1 - "GET / HTTP/1.1" 303 -
+127.0.0.1 - "GET /discover HTTP/1.1" 200 -
+127.0.0.1 - "POST /chat/2 HTTP/1.1" 303 -
+127.0.0.1 - "GET /chat/2 HTTP/1.1" 200 -
+127.0.0.1 - "GET /photo/4 HTTP/1.1" 200 -
+127.0.0.1 - "GET /chat/2 HTTP/1.1" 403 -
+127.0.0.1 - "GET /photo/4 HTTP/1.1" 404 -
+127.0.0.1 - "GET / HTTP/1.1" 303 -
+127.0.0.1 - "GET /discover HTTP/1.1" 200 -
+127.0.0.1 - "POST /safety HTTP/1.1" 303 -
+127.0.0.1 - "GET /safety?notice=%E6%93%8D%E4%BD%9C%E5%B7%B2%E5%AE%8C%E6%88%90 HTTP/1.1" 200 -
+127.0.0.1 - "GET /login HTTP/1.1" 200 -
+127.0.0.1 - "POST /login HTTP/1.1" 303 -
+127.0.0.1 - "GET / HTTP/1.1" 303 -
+127.0.0.1 - "GET /admin HTTP/1.1" 200 -
+127.0.0.1 - "GET /admin HTTP/1.1" 200 -
+127.0.0.1 - "GET / HTTP/1.1" 303 -
+127.0.0.1 - "GET /admin HTTP/1.1" 200 -
+127.0.0.1 - "POST /review HTTP/1.1" 303 -
+127.0.0.1 - "GET /admin?notice=%E5%B7%B2%E6%A8%99%E8%A8%98%E5%AF%A9%E9%96%B1 HTTP/1.1" 200 -
+127.0.0.1 - "GET / HTTP/1.1" 303 -
+127.0.0.1 - "GET /discover HTTP/1.1" 200 -
+127.0.0.1 - "POST /safety HTTP/1.1" 303 -
+127.0.0.1 - "GET /safety?notice=%E6%93%8D%E4%BD%9C%E5%B7%B2%E5%AE%8C%E6%88%90 HTTP/1.1" 200 -
+127.0.0.1 - "GET /chat/2 HTTP/1.1" 403 -
+127.0.0.1 - "GET /register HTTP/1.1" 200 -
+127.0.0.1 - "POST /register HTTP/1.1" 303 -
+127.0.0.1 - "GET / HTTP/1.1" 303 -
+127.0.0.1 - "GET /discover HTTP/1.1" 200 -
+127.0.0.1 - "GET /profile HTTP/1.1" 200 -
+127.0.0.1 - "GET / HTTP/1.1" 303 -
+127.0.0.1 - "GET /discover HTTP/1.1" 200 -
+127.0.0.1 - "POST /profile HTTP/1.1" 303 -
+127.0.0.1 - "GET /profile?notice=%E5%B7%B2%E5%84%B2%E5%AD%98%E5%80%8B%E4%BA%BA%E6%AA%94%E6%A1%88%E8%88%87%E9%85%8D%E5%B0%8D%E5%81%8F%E5%A5%BD HTTP/1.1" 200 -
+127.0.0.1 - "GET /login HTTP/1.1" 200 -
+127.0.0.1 - "POST /login HTTP/1.1" 303 -
+127.0.0.1 - "GET / HTTP/1.1" 303 -
+127.0.0.1 - "GET /discover HTTP/1.1" 200 -
+127.0.0.1 - "GET /discover HTTP/1.1" 200 -
+127.0.0.1 - "GET /discover?mode=new HTTP/1.1" 200 -
+127.0.0.1 - "GET /discover?mode=random HTTP/1.1" 200 -
+127.0.0.1 - "GET /discover?mode=tag&tag=2 HTTP/1.1" 200 -
+127.0.0.1 - "GET /discover HTTP/1.1" 200 -
+127.0.0.1 - "GET /discover HTTP/1.1" 200 -
+127.0.0.1 - "GET / HTTP/1.1" 303 -
+127.0.0.1 - "GET /discover HTTP/1.1" 200 -
+127.0.0.1 - "POST /decision HTTP/1.1" 303 -
+127.0.0.1 - "GET /discover?notice=%E5%B7%B2%E5%84%B2%E5%AD%98%E4%BD%A0%E7%9A%84%E9%81%B8%E6%93%87 HTTP/1.1" 200 -
+127.0.0.1 - "GET /discover?mode=random HTTP/1.1" 200 -
+127.0.0.1 - "GET / HTTP/1.1" 303 -
+127.0.0.1 - "GET /discover HTTP/1.1" 200 -
+127.0.0.1 - "POST /reset_pass HTTP/1.1" 303 -
+127.0.0.1 - "GET /discover HTTP/1.1" 200 -
+127.0.0.1 - "GET /discover HTTP/1.1" 200 -
+127.0.0.1 - "GET / HTTP/1.1" 303 -
+127.0.0.1 - "GET /discover HTTP/1.1" 200 -
+127.0.0.1 - "POST /safety HTTP/1.1" 303 -
+127.0.0.1 - "GET /safety?notice=%E6%93%8D%E4%BD%9C%E5%B7%B2%E5%AE%8C%E6%88%90 HTTP/1.1" 200 -
+127.0.0.1 - "GET /discover HTTP/1.1" 200 -
+127.0.0.1 - "GET /discover?mode=new HTTP/1.1" 200 -
+127.0.0.1 - "GET /discover?mode=random HTTP/1.1" 200 -
+127.0.0.1 - "GET /discover?mode=tag&tag=2 HTTP/1.1" 200 -
+127.0.0.1 - "GET /incoming HTTP/1.1" 200 -
+127.0.0.1 - "GET /discover HTTP/1.1" 200 -
+127.0.0.1 - "GET /discover HTTP/1.1" 200 -
+127.0.0.1 - "GET /login HTTP/1.1" 200 -
+127.0.0.1 - "POST /login HTTP/1.1" 303 -
+127.0.0.1 - "GET / HTTP/1.1" 303 -
+127.0.0.1 - "GET /discover HTTP/1.1" 200 -
+127.0.0.1 - "GET /discover HTTP/1.1" 200 -
+127.0.0.1 - "GET /discover?page=2 HTTP/1.1" 200 -
+127.0.0.1 - "GET /login HTTP/1.1" 200 -
+127.0.0.1 - "POST /login HTTP/1.1" 303 -
+127.0.0.1 - "GET / HTTP/1.1" 303 -
+127.0.0.1 - "GET /discover HTTP/1.1" 200 -
+127.0.0.1 - "GET /login HTTP/1.1" 200 -
+127.0.0.1 - "POST /login HTTP/1.1" 303 -
+127.0.0.1 - "GET / HTTP/1.1" 303 -
+127.0.0.1 - "GET /discover HTTP/1.1" 200 -
+127.0.0.1 - "GET /discover HTTP/1.1" 200 -
+127.0.0.1 - "GET /static/swipe.js HTTP/1.1" 200 -
+127.0.0.1 - "GET /static/swipe.css HTTP/1.1" 200 -
+127.0.0.1 - "GET / HTTP/1.1" 303 -
+127.0.0.1 - "GET /discover HTTP/1.1" 200 -
+127.0.0.1 - "POST /api/swipe HTTP/1.1" 403 -
+127.0.0.1 - "GET /discover HTTP/1.1" 200 -
+127.0.0.1 - "GET /avatar/2 HTTP/1.1" 200 -
+127.0.0.1 - "POST /api/swipe HTTP/1.1" 200 -
+127.0.0.1 - "GET /chat/2 HTTP/1.1" 200 -
+127.0.0.1 - "GET /chat/2 HTTP/1.1" 200 -
+127.0.0.1 - "POST /api/swipe HTTP/1.1" 409 -
+127.0.0.1 - "POST /api/swipe HTTP/1.1" 200 -
+127.0.0.1 - "POST /api/swipe HTTP/1.1" 409 -
+127.0.0.1 - "GET / HTTP/1.1" 303 -
+127.0.0.1 - "GET /discover HTTP/1.1" 200 -
+127.0.0.1 - "POST /safety HTTP/1.1" 303 -
+127.0.0.1 - "GET /safety?notice=%E6%93%8D%E4%BD%9C%E5%B7%B2%E5%AE%8C%E6%88%90 HTTP/1.1" 200 -
+127.0.0.1 - "POST /api/swipe HTTP/1.1" 409 -
+127.0.0.1 - "GET /discover HTTP/1.1" 200 -
+
+Chromium offline-render test: PASS. Autoplay, previous button, detail modal, mouse drag, outgoing like request (mock fetch), removal. Real HTTP API separately verified. Direct browser navigation blocked by environment policy.

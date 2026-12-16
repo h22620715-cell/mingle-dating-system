@@ -1,0 +1,9 @@
+Mingle V7 - Ready to run
+
+1. Extract ALL files into a new folder.
+2. Double-click START_MINGLE.bat.
+3. Open the URL shown in the terminal (normally http://127.0.0.1:8037).
+4. Login: demo@mingle.test / Demo1234!
+5. Discover: 3D carousel automatically browses profiles; pause or drag to choose.
+
+Python 3.10+ required. No pip install. Fresh demo database; old accounts remain in the old folder.
